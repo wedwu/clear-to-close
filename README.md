@@ -4,6 +4,8 @@ A mortgage workspace that shows what stands between a loan and closing. Correct 
 
 All people, companies and loans are invented. The "AI" extraction is seeded data, not a model call. The rules are simplified and are not underwriting guidance.
 
+**[Live demo](https://wedwu.github.io/clear-to-close/)** | **[Storybook](https://wedwu.github.io/clear-to-close/storybook/)** | **[Figma file](https://www.figma.com/design/lyW3i00bmY8F2LPwnEIiXq)**
+
 ![Document review: the paystub beside the values read from it](docs/review.png)
 
 ## Try this first
@@ -42,6 +44,8 @@ packages/loan-graph   GraphQL schema, underwriting rules, condition graph, seed 
 
 Turborepo runs and caches the tasks. GraphQL types are generated from the schema, so a schema change that breaks a screen fails the typecheck.
 
+The [Figma file](https://www.figma.com/design/lyW3i00bmY8F2LPwnEIiXq) holds the color variables, text styles, components, annotated wireframes and finished screens. Its variables use the same names as the code. It was drawn from the working build, not before it.
+
 ## Design decisions
 
 **The flag is the whole idea.** Paper closing packages carry adhesive "sign here" tabs. Here each tab's color says whose turn it is, on every screen. The party's name is printed on it, so color is never the only signal, and cleared work loses its color so the eye goes to what is left.
@@ -64,5 +68,6 @@ Turborepo runs and caches the tasks. GraphQL types are generated from the schema
 
 - The GraphQL schema runs in the browser, so reloading resets the data. Moving to a server means swapping `SchemaLink` for `HttpLink`. It also puts the GraphQL server code in the bundle.
 - There is no sign-in, roles or audit trail. A real system needs all three before anyone can clear a condition.
-- The Figma variables files follow the W3C design tokens format but have not been imported into a Figma file yet.
+- The Figma file and the code are kept in step by hand. The generated files in `tokens/figma/` have not been tested with Figma's variable import.
+- In Figma, dark colors are a separate variable collection instead of a mode, and headings use Archivo's normal width.
 - Automated checks do not replace testing with a screen reader, which has not been done.
