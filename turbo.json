@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "codegen": { "outputs": ["src/generated/**"], "inputs": ["src/**/*.graphql", "src/**/*.ts", "src/**/*.tsx", "!src/generated/**", "codegen.ts"] },
+    "tokens": { "inputs": ["tokens/colors.json", "scripts/**"], "outputs": ["src/styles/tokens.css", "tokens/figma/**"] },
+    "typecheck": { "dependsOn": ["tokens", "codegen", "^tokens", "^codegen"] },
+    "test": { "dependsOn": ["tokens", "codegen", "^tokens", "^codegen"] },
+    "build": { "dependsOn": ["tokens", "codegen", "^tokens", "^codegen"], "outputs": ["dist/**", "storybook-static/**"] },
+    "e2e": { "dependsOn": ["build"], "cache": false },
+    "dev": { "dependsOn": ["^tokens", "codegen"], "cache": false, "persistent": true },
+    "storybook": { "dependsOn": ["tokens"], "cache": false, "persistent": true }
+  }
+}

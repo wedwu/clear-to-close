@@ -1,0 +1,104 @@
+"""Who has to act next. Each party has one flag color across the product."""
+enum Party { BORROWER PROCESSOR UNDERWRITER TITLE }
+
+enum ConditionStatus {
+  "Signed off, and everything it depends on is signed off too."
+  CLEARED
+  "Can be worked on now."
+  READY
+  "Waiting on at least one other condition."
+  BLOCKED
+}
+
+enum FieldStatus { UNREVIEWED ACCEPTED CORRECTED }
+enum FieldKind { MONEY TEXT }
+
+type Loan {
+  id: ID!
+  borrower: String!
+  property: String!
+  program: String!
+  amountCents: Int!
+  priceCents: Int!
+  ratePercent: Float!
+  "Principal, interest, taxes and insurance."
+  monthlyPaymentCents: Int!
+  daysToClose: Int!
+  "Longest run of open conditions that must happen one after another."
+  stepsInSequence: Int!
+  clearedCount: Int!
+  totalCount: Int!
+  "First condition that can be worked on now. Null when the loan is ready to fund."
+  nextStep: Condition
+  conditions: [Condition!]!
+  documents: [Document!]!
+  rules: [RuleResult!]!
+}
+
+type Condition {
+  id: ID!
+  key: String!
+  label: String!
+  detail: String!
+  owner: Party!
+  status: ConditionStatus!
+  "Ids of the conditions that must clear first."
+  dependsOn: [ID!]!
+  "Set when the condition clears by reviewing a document instead of by hand."
+  documentId: ID
+  "Set when a failed rule added this condition."
+  addedByRule: String
+}
+
+type Document {
+  id: ID!
+  title: String!
+  issuer: String!
+  lines: [DocumentLine!]!
+  fields: [ExtractedField!]!
+  unreviewedCount: Int!
+}
+
+"One printed line on the page."
+type DocumentLine {
+  label: String!
+  printed: String!
+  fieldId: ID
+}
+
+type ExtractedField {
+  id: ID!
+  label: String!
+  kind: FieldKind!
+  "What the extraction read. Never changes."
+  extracted: String!
+  "What the loan uses: the correction if there is one."
+  value: String!
+  "0 to 1."
+  confidence: Float!
+  status: FieldStatus!
+}
+
+type RuleResult {
+  id: ID!
+  label: String!
+  actual: Float!
+  limit: Float!
+  "True when actual must stay at or under limit. False when it must reach it."
+  isMaximum: Boolean!
+  unit: String!
+  passed: Boolean!
+}
+
+type Query {
+  "Soonest closing first."
+  loans(owner: Party, search: String): [Loan!]!
+  loan(id: ID!): Loan
+}
+
+type Mutation {
+  acceptField(id: ID!): Loan!
+  correctField(id: ID!, value: String!): Loan!
+  clearCondition(id: ID!): Loan!
+  reopenCondition(id: ID!): Loan!
+}
